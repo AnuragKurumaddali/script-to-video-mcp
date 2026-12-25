@@ -1,6 +1,6 @@
 # Contributing
 
-`main` is protected: every change goes through a pull request, and the checks must pass.
+`main` is protected: every change goes through a pull request, the checks must pass, and commits must be [signed](https://docs.github.com/authentication/managing-commit-signature-verification).
 
 ```bash
 git clone https://github.com/AnuragKurumaddali/script-to-video-mcp && cd script-to-video-mcp
