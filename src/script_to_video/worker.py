@@ -95,7 +95,7 @@ def render(sb, out):
     write(out/"timeline.json", timings(tl))
     audio.save(out/"soundtrack.wav", audio.mix(tl, sb))
     jobs = [(i, f/FPS, (sb.width, sb.height)) for i, s in enumerate(tl["shots"]) for f in range(s["frames"])]
-    unfinished = out/"unfinished.mp4"
+    unfinished, stopped = out/"unfinished.mp4", 0
     ffmpeg = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{sb.width}x{sb.height}", "-framerate", str(FPS), "-i", "-", "-i", str(out/"soundtrack.wav"),
                                "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709",
                                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(unfinished)], stdin=subprocess.PIPE)
@@ -108,18 +108,21 @@ def render(sb, out):
                     left = (time.time() - begun)/n*(len(jobs) - n)
                     write(state, dict(state="rendering", done=n, frames=len(jobs), seconds_left=round(left)))
                     if (out/"cancel").exists():
-                        write(state, dict(state="cancelled", done=n, frames=len(jobs)))
-                        return
-        ffmpeg.stdin.close()
-        if ffmpeg.wait():
-            raise RuntimeError("ffmpeg could not write the video")
-        unfinished.replace(out/"video.mp4")
-        write(state, dict(state="finished", done=len(jobs), frames=len(jobs), video=str(out/"video.mp4"), took_seconds=round(time.time() - t0)))
+                        stopped = n
+                        break
+        if not stopped:
+            ffmpeg.stdin.close()
+            if ffmpeg.wait():
+                raise RuntimeError("ffmpeg could not write the video")
+            unfinished.replace(out/"video.mp4")
+            write(state, dict(state="finished", done=len(jobs), frames=len(jobs), video=str(out/"video.mp4"), took_seconds=round(time.time() - t0)))
     finally:
         if ffmpeg.poll() is None:
             ffmpeg.kill()
             ffmpeg.wait()
         unfinished.unlink(missing_ok=True)
+    if stopped:                                                      # said only now, when nothing half-made is left
+        write(state, dict(state="cancelled", done=stopped, frames=len(jobs)))
 
 
 def main():
