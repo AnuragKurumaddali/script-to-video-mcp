@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.env*
+.claude/
+CLAUDE.md
+# recordings and videos are private and big: never in the repository
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.flac
+*.mp4
+frames/

@@ -1,0 +1,10 @@
+name: Something is wrong
+description: A picture, a sound or an error that should not be there
+body:
+  - type: textarea
+    attributes: { label: What happened, description: "What did you expect instead? A picture helps." }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Storyboard, description: "The smallest storyboard that shows it. Remove private paths and names.", render: json }
+  - type: input
+    attributes: { label: System, placeholder: "macOS 27, Python 3.12" }

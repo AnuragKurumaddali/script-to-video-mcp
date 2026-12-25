@@ -1,0 +1,29 @@
+{
+ "title": "The Shared Umbrella",
+ "width": 1080,
+ "height": 1920,
+ "characters": [
+  {"id": "asha", "body": "child", "hair": "ponytail", "hair_color": "#3a2218", "skin": "#c98f68", "outfit": "tshirt", "bottom": "shorts", "color": "#2f8a8a", "trim": "#fff3dc", "bottom_color": "#c96a3c", "lashes": true},
+  {"id": "farmer", "body": "man", "build": "plump", "skin": "#b07a52", "hair": "short", "hair_color": "#d3cabd", "facial_hair": "beard", "hat": "turban", "hat_color": "#c8542d", "outfit": "kurta", "bottom": "trousers", "color": "#f0e4cf", "trim": "#c08a3c", "bottom_color": "#e6d8c0", "shoe_color": "#6e4128"},
+  {"kind": "animal", "id": "momo", "species": "cat", "size": 1.1, "fur": "#8a8078", "belly": "#f4efe6"}
+ ],
+ "shots": [
+  {"id": "rain_starts", "set": "field", "light": "rain", "music": "playful",
+   "camera": {"framing": "wide", "move": "push_in"},
+   "actors": [{"who": "asha", "at": "offscreen_left", "to": "center", "action": "walk", "seconds": 2.6, "holding": "umbrella", "emotion": "happy"}],
+   "lines": [{"speaker": "narrator", "text": "One rainy day, Asha was walking home with her red umbrella."}]},
+  {"id": "sees_farmer", "set": "field", "light": "rain", "music": "sad",
+   "camera": {"framing": "medium", "focus": "farmer"},
+   "actors": [{"who": "farmer", "at": "center", "emotion": "worried"}, {"who": "momo", "at": "right", "pose": "sit", "emotion": "sad"}],
+   "lines": [{"speaker": "farmer", "text": "Oh no, little Momo. We are both so wet!"}]},
+  {"id": "sharing", "set": "field", "light": "rain", "music": "warm",
+   "camera": {"framing": "wide"},
+   "actors": [{"who": "asha", "at": "left", "holding": "umbrella", "emotion": "happy"}, {"who": "farmer", "at": "right", "emotion": "surprised"}, {"who": "momo", "at": "front", "pose": "sit", "emotion": "happy"}],
+   "lines": [{"speaker": "asha", "text": "Come under my umbrella. There is room for everyone!"}]},
+  {"id": "sun_again", "set": "garden", "light": "day", "music": "happy",
+   "camera": {"framing": "wide", "move": "pull_out"},
+   "actors": [{"who": "asha", "at": "left", "action": "wave", "emotion": "laughing", "look_at": "camera"}, {"who": "farmer", "at": "right", "action": "clap", "emotion": "happy"}, {"who": "momo", "at": "front", "pose": "sit", "emotion": "happy"}],
+   "lines": [{"speaker": "narrator", "text": "When we share, everyone feels warm."}],
+   "effects": [{"sound": "birds", "at": 0}, {"sound": "twinkle", "at": 0.3}]}
+ ]
+}
