@@ -41,9 +41,9 @@ def edit(path, value):
 
 
 @pytest.mark.parametrize("bad", [
-    edit(["surprise"], 1), edit(["characters", 0, "skin"], "brown"), edit(["characters", 0, "id"], "../x"), edit(["characters", 1, "id"], "asha"),
-    edit(["shots", 0, "actors", 0, "who"], "nobody"), edit(["shots", 0, "actors", 0, "to"], "the moon"), edit(["shots", 0, "actors", 0, "to"], None),
-    edit(["shots", 0, "camera", "focus"], "momo"), edit(["shots", 0, "lines", 0, "speaker"], "ghost"), edit(["shots", 1, "id"], "rain_starts"),
+    edit(["surprise"], 1), edit(["characters", 0, "skin"], "brown"), edit(["characters", 0, "id"], "../x"), edit(["characters", 1, "id"], "grandma"),
+    edit(["shots", 0, "actors", 0, "who"], "nobody"), edit(["shots", 1, "actors", 0, "to"], "the moon"), edit(["shots", 1, "actors", 0, "to"], None),
+    edit(["shots", 0, "camera", "focus"], "grandma"), edit(["shots", 0, "lines", 0, "speaker"], "ghost"), edit(["shots", 1, "id"], "refused"),
     edit(["shots", 1, "actors", 0, "pose"], "sleep"), edit(["shots", 0, "lines", 0, "start"], 1.), edit(["shots", 0, "seconds"], 1e9),
     edit(["shots", 0, "actors", 0, "at"], [99, 0]), edit(["shots"], []),
 ])

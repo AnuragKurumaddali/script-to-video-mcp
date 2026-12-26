@@ -1,13 +1,13 @@
 [project]
 name = "script-to-video-mcp"
 version = "0.1.0"
-description = "MCP server that turns a script and a voice recording into an animated 3D storybook video, drawn entirely by Python code"
+description = "MCP server that turns a script and a voice recording into an animated 3D story video, drawn entirely by Python code"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Anurag Kurumaddali" }]
-keywords = ["mcp", "video", "animation", "numpy", "storybook", "lip-sync"]
+keywords = ["mcp", "video", "animation", "numpy", "storytelling", "lip-sync"]
 classifiers = ["Operating System :: MacOS", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3", "Topic :: Multimedia :: Video"]
 dependencies = ["mcp>=2.3,<3", "numpy>=2,<3", "pillow>=11"]
 
@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-script_to_video = ["example.json"]
+script_to_video = ["example.json", "data/*.npz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -42,4 +42,4 @@ extend-exclude = ["src/script_to_video/engine.py", "src/script_to_video/characte
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["E731", "E702", "B905"]
-per-file-ignores = { "src/script_to_video/worker.py" = ["E402", "I001"] }
+per-file-ignores = { "src/script_to_video/places.py" = ["E501"], "src/script_to_video/worker.py" = ["E402", "I001"] }

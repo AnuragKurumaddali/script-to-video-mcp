@@ -74,9 +74,17 @@ CHORDS = {"C": (48, 60, 64, 67), "G": (43, 59, 62, 67), "Am": (45, 60, 64, 69), 
 SONG = {  # beats per minute, chords (one bar each), tune: (scale note or None) per half beat
  "lullaby": (76, "C Am F G C Em F G", [76, None, 79, None, 84, None, 79, None, 76, None, 72, None, 76, None, None, None, 77, None, 81, None, 84, None, 81, None, 79, None, 74, None, 79, None, None, None]),
  "sad": (60, "Am F C G Am Dm E Am", [69, None, 72, None, 76, None, 72, None, 69, None, 65, None, 69, None, None, None, 67, None, 72, None, 76, None, 74, None, 71, None, 67, None, 69, None, None, None]),
+ "hopeful": (80, "C G Am F C G F C", [None, None, 76, None, 79, None, None, None, 74, None, None, None, 79, None, None, None, None, None, 76, None, 81, None, 79, None, 77, None, None, None, 72, None, None, None]),
+ "inspiring": (92, "F G Am C F G C C", [72, None, 77, None, 81, None, 79, None, 74, None, 79, None, 83, None, None, None, 76, None, 81, None, 84, None, 83, None, 79, None, None, None, 84, None, None, None]),
+ "tense": (66, "Am Am F F Dm Dm E E", [57, None, None, None, None, None, 60, None, 57, None, None, None, None, None, None, None, 57, None, None, None, None, None, 62, None, 56, None, None, None, None, None, None, None]),
  "warm": (88, "F G Em Am F G C C", [81, None, 84, 81, 79, None, 77, None, 79, None, 83, 79, 76, None, None, None, 81, None, 84, 86, 88, None, 84, None, 84, None, 79, None, 84, None, None, None]),
  "playful": (112, "C F G C Am F G G", [72, None, 76, 79, None, 76, 72, None, 77, None, 81, None, 79, None, None, None, 74, None, 79, 83, None, 79, 74, None, 76, None, 72, None, 72, None, None, None]),
  "happy": (126, "C G Am F C G F C", [79, 79, 76, None, 79, None, 84, None, 83, None, 79, 74, 79, None, None, None, 81, 81, 76, None, 81, None, 84, None, 81, None, 77, 81, 79, None, None, None])}
+
+
+def keys(note, d, v):
+    """a soft piano: each harmonic fades faster than the one below"""
+    t = T(d); f = 440*2**((note - 69)/12); return sum(np.sin(2*np.pi*f*k*(1 + .0004*k*k)*t)*np.exp(-t*(1.3 + .9*k))/k**1.5 for k in range(1, 7))*np.minimum(t/.006, 1)*np.minimum((d - t)/.05, 1)*v
 
 
 def music(mood, dur):
@@ -88,7 +96,11 @@ def music(mood, dur):
     t, k = 0., 0
     while t < dur + .01:
         c = CHORDS[ch[(k//8) % len(ch)]]; q = k % 8; m = tune[k % len(tune)]
-        if mood in ("lullaby", "warm", "sad"):
+        if mood in ("hopeful", "inspiring", "tense"):      # felt piano over strings
+            if q == 0: put(pad(c[1:], min(b*4 + .4, 6), .17), t); put(bass(c[0], 1.6, .20), t)
+            if mood != "tense" and (q % 2 == 0 or mood == "inspiring"): put(keys(c[1 + (q*2 % 3)], 1.5, .10), t, -.25)
+            if m: put(keys(m, 2.4, .20), t, .12)
+        elif mood in ("lullaby", "warm", "sad"):
             put(bell(c[1 + (q*2 % 3)], 1.4, .16), t, .35*(-1)**q)
             if q == 0: put(pad([x for x in c[1:]], min(b*4 + .4, 6), .16), t); put(bass(c[0] - 0, 1.2, .20), t)
             if mood == "warm" and q % 2 == 0: put(uke(c[1 + (q//2) % 3], 1.1, .20), t, -.3)

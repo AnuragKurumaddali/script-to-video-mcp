@@ -1,29 +1,29 @@
 {
- "title": "The Shared Umbrella",
+ "title": "A Page a Day",
  "width": 1080,
  "height": 1920,
  "characters": [
-  {"id": "asha", "body": "child", "hair": "ponytail", "hair_color": "#3a2218", "skin": "#c98f68", "outfit": "tshirt", "bottom": "shorts", "color": "#2f8a8a", "trim": "#fff3dc", "bottom_color": "#c96a3c", "lashes": true},
-  {"id": "farmer", "body": "man", "build": "plump", "skin": "#b07a52", "hair": "short", "hair_color": "#d3cabd", "facial_hair": "beard", "hat": "turban", "hat_color": "#c8542d", "outfit": "kurta", "bottom": "trousers", "color": "#f0e4cf", "trim": "#c08a3c", "bottom_color": "#e6d8c0", "shoe_color": "#6e4128"},
-  {"kind": "animal", "id": "momo", "species": "cat", "size": 1.1, "fur": "#8a8078", "belly": "#f4efe6"}
+  {"id": "grandma", "body": "elder", "hair": "bun", "hair_color": "#c9c4bd", "skin": "#b98560", "outfit": "sari", "bottom": "skirt", "color": "#7a2f3c", "trim": "#d8b04a", "accessories": ["glasses"]},
+  {"id": "arjun", "body": "man", "skin": "#a8744e", "hair": "short", "hair_color": "#1f1612", "outfit": "shirt", "bottom": "trousers", "color": "#8fa9bd", "trim": "#f2eee4", "bottom_color": "#2f3540"},
+  {"id": "manager", "body": "woman", "skin": "#c4906a", "hair": "bun", "hair_color": "#2a1a14", "outfit": "blazer", "bottom": "trousers", "color": "#2f3f55", "trim": "#efe9dc", "bottom_color": "#2a2f38"}
  ],
  "shots": [
-  {"id": "rain_starts", "set": "field", "light": "rain", "music": "playful",
-   "camera": {"framing": "wide", "move": "push_in"},
-   "actors": [{"who": "asha", "at": "offscreen_left", "to": "center", "action": "walk", "seconds": 2.6, "holding": "umbrella", "emotion": "happy"}],
-   "lines": [{"speaker": "narrator", "text": "One rainy day, Asha was walking home with her red umbrella."}]},
-  {"id": "sees_farmer", "set": "field", "light": "rain", "music": "sad",
-   "camera": {"framing": "medium", "focus": "farmer"},
-   "actors": [{"who": "farmer", "at": "center", "emotion": "worried"}, {"who": "momo", "at": "right", "pose": "sit", "emotion": "sad"}],
-   "lines": [{"speaker": "farmer", "text": "Oh no, little Momo. We are both so wet!"}]},
-  {"id": "sharing", "set": "field", "light": "rain", "music": "warm",
-   "camera": {"framing": "wide"},
-   "actors": [{"who": "asha", "at": "left", "holding": "umbrella", "emotion": "happy"}, {"who": "farmer", "at": "right", "emotion": "surprised"}, {"who": "momo", "at": "front", "pose": "sit", "emotion": "happy"}],
-   "lines": [{"speaker": "asha", "text": "Come under my umbrella. There is room for everyone!"}]},
-  {"id": "sun_again", "set": "garden", "light": "day", "music": "happy",
-   "camera": {"framing": "wide", "move": "pull_out"},
-   "actors": [{"who": "asha", "at": "left", "action": "wave", "emotion": "laughing", "look_at": "camera"}, {"who": "farmer", "at": "right", "action": "clap", "emotion": "happy"}, {"who": "momo", "at": "front", "pose": "sit", "emotion": "happy"}],
-   "lines": [{"speaker": "narrator", "text": "When we share, everyone feels warm."}],
-   "effects": [{"sound": "birds", "at": 0}, {"sound": "twinkle", "at": 0.3}]}
+  {"id": "refused", "set": "office", "music": "sad",
+   "camera": {"framing": "medium", "angle": "left"},
+   "actors": [{"who": "arjun", "at": "left", "emotion": "worried", "look_at": "manager"}, {"who": "manager", "at": "right", "action": "shake_head", "look_at": "arjun"}],
+   "lines": [{"speaker": "manager", "text": "I am sorry. You are not ready yet."}]},
+  {"id": "walks_home", "set": "street", "light": "dusk", "music": "sad",
+   "camera": {"framing": "wide", "move": "follow", "focus": "arjun"},
+   "actors": [{"who": "arjun", "at": [-1.9, 0.2], "to": [1.9, 0.2], "action": "walk", "emotion": "sad"}],
+   "lines": [{"speaker": "narrator", "text": "It was the third time he had heard those words."}]},
+  {"id": "one_page", "set": "study", "light": "night", "music": "hopeful",
+   "camera": {"framing": "medium", "angle": "right", "move": "push_in"},
+   "props": [{"kind": "desk", "at": [0, 0.45]}, {"kind": "papers", "at": [0, 0.42], "height": 0.74}],
+   "actors": [{"who": "arjun", "at": "center", "pose": "sit", "action": "write"}],
+   "lines": [{"speaker": "narrator", "text": "So every night, he wrote one page about what he had learned."}]},
+  {"id": "storyteller", "set": "living", "music": "warm",
+   "camera": {"framing": "medium", "focus": "grandma", "move": "push_in"},
+   "actors": [{"who": "grandma", "at": "center", "pose": "sit", "holding": "open_book", "emotion": "happy", "look_at": "camera"}],
+   "lines": [{"speaker": "grandma", "text": "Luck may open a door once. Learning keeps it open."}]}
  ]
 }

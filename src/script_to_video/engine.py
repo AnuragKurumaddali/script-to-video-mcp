@@ -35,6 +35,7 @@ def rgb(h):
 MATS = {
  "matte": (.02, 10, 0, .12, 0, None, 0), "skin": (.06, 16, 1., .24, 0, None, 0), "face": (.06, 16, 1., .24, 0, "call", 0), "rib": (.0, 8, 0, .42, 0, "rib", 0), "wear": (.01, 8, 0, .34, 0, "call", 0), "cloth": (.01, 8, 0, .34, 0, "cloth", 0), "cloth2": (.01, 8, .3, .34, 0, "cloth", 1), "print": (.02, 9, 0, .34, 0, "print", 0), "quilt": (.02, 9, 0, .34, 0, "quilt", 0),
  "hair": (.17, 48, 0, .10, 0, "hair", 0), "fur": (.02, 10, .4, .42, 0, "fur", 0), "furface": (.02, 10, .4, .36, 0, "call", 0), "gloss": (.22, 34, 0, .14, 0, None, 0), "brass": (.75, 26, 0, .30, 0, "brass", 0), "mouth": (.06, 20, .5, 0, .06, None, 1),
+ "strand": (.07, 20, .30, .16, 0, None, 1), "eye": (.55, 160, .3, 0, 0, "call", 0),
  "wood": (.07, 18, 0, .08, 0, "wood", 0), "floor": (.10, 22, 0, .06, 0, "tiles", 0), "wall": (.0, 5, 0, .04, 0, "plaster", 0), "grass": (.02, 8, .4, .16, 0, "grass", 0), "leaf": (.06, 12, .9, .16, 0, "leaf", 1), "thatch": (.0, 6, .2, .30, 0, "thatch", 1),
  "bark": (.02, 8, 0, .08, 0, "bark", 0), "glow": (0, 5, 0, 0, 1., None, 1), "rug": (.0, 5, 0, .24, 0, "rug", 0), "tex": (.02, 10, 0, .06, .0, "tex", 1), "texglow": (0, 5, 0, 0, 1., "tex", 1), "knit": (.0, 6, 0, .40, 0, "knit", 1), "weave": (.0, 6, 0, .40, 0, "call", 1),
 }
@@ -317,7 +318,7 @@ def pattern(kind, P, C, N, tex=None):
 
 # --------------------------------------------------------------------------- the renderer
 LIGHT = dict(sun=(-.62, .70, .62), sun_c=(1.70, 1.34, .98), sky=(.30, .25, .32), ground=(.25, .15, .10), fill=(.7, .25, .7), fill_c=(.17, .15, .19), rim=(.42, .30, .20), back=(.55, .42, -.72), back_c=(3.3, 2.2, 1.2),
-             fog=(1.0, .78, .50), fog_d=.0, fog_0=4., bg=(.9, .75, .55), points=(), center=(0, .8, 0), span=3.2, exposure=1., soft=3.2, beam=None, paint=1.)
+             fog=(1.0, .78, .50), fog_d=.0, fog_0=4., bg=(.9, .75, .55), points=(), center=(0, .8, 0), span=3.2, exposure=1., soft=3.2, beam=None, paint=1., near=None)
 _taps = np.array([(np.sqrt((i+.5)/22)*np.cos(i*2.39996), np.sqrt((i+.5)/22)*np.sin(i*2.39996)) for i in range(22)], f32)
 
 
@@ -332,8 +333,8 @@ def render(meshes, cam, light=None, W=1280, H=720, sparks=()):
     # --- shade once per pixel, and once per sub-sample only where an edge crosses the pixel
     zs = zb.reshape(H2, W2); Q = [(0, 0), (0, 1), (1, 0), (1, 1)]; ids = np.append(fo, -1)[tb].reshape(H2, W2); z0 = zs[::2, ::2]; i0 = ids[::2, ::2]
     lin = np.arange(W2*H2, dtype=np.int32).reshape(H2, W2); lst = [lin[::2, ::2].ravel()]; slot = []
-    edge = np.zeros((H, W), bool)
-    for a, b in Q[1:]: edge |= (ids[a::2, b::2] != i0) | (np.abs(zs[a::2, b::2] - z0) > .02*z0)
+    edge = np.zeros((H, W), bool); hairy = np.append(np.array([m.mat == "strand" for m in meshes]), False)[i0]
+    for a, b in Q[1:]: edge |= (ids[a::2, b::2] != i0) | (np.abs(zs[a::2, b::2] - z0) > np.where(hairy, .0015, .02)*z0)
     e = np.flatnonzero(edge)
     for a, b in Q[1:]: lst.append(lin[a::2, b::2].ravel()[e])
     px = np.concatenate(lst); T = tb[px]; hit = T >= 0; col = np.empty((len(px), 3), f32); bg = L["bg"]
@@ -342,7 +343,7 @@ def render(meshes, cam, light=None, W=1280, H=720, sparks=()):
     if (~hit).any(): col[~hit] = bg(norm(D[~hit])) if callable(bg) else A(*bg)
     # ambient occlusion from the depth buffer, at half resolution
     a0 = z0[::2, ::2]; h, w = a0.shape; zc = 1/np.maximum(a0, 1e-3); occ = np.zeros_like(a0); yy, xx = np.mgrid[0:h, 0:w]; gp = h/2/np.tan(np.radians(cam.fov)/2)
-    for r in (.07, .22):
+    for r in (.07, .22) if L["near"] is None else (.016, .06, .22):
         R = np.clip(r*gp*a0, 1, 60)
         for q in range(4):
             dx = (np.cos(q*.785 + r*9)*R).astype(np.int32); dy = (np.sin(q*.785 + r*9)*R).astype(np.int32)
@@ -354,6 +355,8 @@ def render(meshes, cam, light=None, W=1280, H=720, sparks=()):
     sd = norm(A(*L["sun"])); sr = norm(np.cross(A(0, 1, .01), sd)); su = np.cross(sd, sr); SM = 1536; sp = L["span"]; ctr = A(*L["center"]); cast = np.concatenate([np.full(len(m.f), m.shadow) for m in meshes])
     q = V - ctr; tex = SM/(2*sp); sx, sy, sz = (q@sr)*tex + SM/2, (q@su)*tex + SM/2, (q@sd) + 40
     sm, _ = raster(sx, sy, sz.astype(f32), F[cast], np.ones(cast.sum(), bool), SM, SM)
+    if L["near"]:                                        # a second, much sharper map around the faces
+        nc, ns = A(*L["near"][0]), L["near"][1]; nt = SM/(2*ns); q = V - nc; nx, ny = (q@sr)*nt + SM/2, (q@su)*nt + SM/2; nm, _ = raster(nx, ny, ((q@sd) + 40).astype(f32), F[cast], np.ones(cast.sum(), bool), SM, SM)
     # --- surface attributes at the visible points
     for k in np.array_split(np.flatnonzero(hit), max(1, H*W//250000)):     # in slices, to keep memory small
         Tk = T[k]; tri = F[Tk]; zi = zb[px[k]]; pos = cam.eye + D[k]/zi[:, None]
@@ -371,11 +374,15 @@ def render(meshes, cam, light=None, W=1280, H=720, sparks=()):
             else: c[s], n[s] = pattern(_PAT[i], pp[s], c[s], n[s])
         n = norm(n); nv = (n*view).sum(1); fl = _TWO[m] & (nv < 0); n[fl] *= -1; nv = np.abs(nv)
         spec, gloss, sss, fuzz, emis = _M[m].T
-        q = pp*A(1.7, 1.7, 1.7); w = nz(q[:, 0] + q[:, 2]*.6, q[:, 1] + q[:, 2]*.5)*(emis < .5)*(1 - .85*(sss >= 1)); c = c*(1 + w[:, None]*A(.17, .10, .02))      # pigment that dried unevenly
+        q = pp*A(1.7, 1.7, 1.7); w = nz(q[:, 0] + q[:, 2]*.6, q[:, 1] + q[:, 2]*.5)*(emis < .5)*(1 - .85*(sss >= 1)); c = c*(1 + w[:, None]*A(.17, .10, .02)*(1 if L["paint"] else .3))      # pigment that dried unevenly
         # soft shadow: average many shadow-map taps around the point
         q = pos + n*.018 - ctr; ux, uy, uz = (q@sr)*tex + SM/2, (q@su)*tex + SM/2, (q@sd) + 40 + .012; sh = np.zeros(len(k), f32); rad = L["soft"]
         for tx, ty in _taps*rad*2: sh += sm[np.clip(uy+ty, 0, SM-1).astype(np.int32)*SM + np.clip(ux+tx, 0, SM-1).astype(np.int32)] < uz
         sh /= len(_taps); out = (np.abs(ux - SM/2) > SM/2-3) | (np.abs(uy - SM/2) > SM/2-3); sh[out] = 1
+        if L["near"]:
+            q = pos + n*.009 - nc; ux, uy, uz = (q@sr)*nt + SM/2, (q@su)*nt + SM/2, (q@sd) + 40 + .003; s = np.flatnonzero((np.abs(ux - SM/2) < SM/2 - 24) & (np.abs(uy - SM/2) < SM/2 - 24)); z_ = np.zeros(len(s), f32)
+            for tx, ty in _taps*.034*nt: z_ += nm[np.clip(uy[s]+ty, 0, SM-1).astype(np.int32)*SM + np.clip(ux[s]+tx, 0, SM-1).astype(np.int32)] < uz[s]
+            w = smooth(SM/2 - 24 - np.maximum(np.abs(ux[s] - SM/2), np.abs(uy[s] - SM/2)), 0, SM*.15); sh[s] = mix(sh[s], z_/len(_taps), w)
         aoq = ao.ravel()[((ry[k]//2)*W + rx[k]//2).astype(np.int32)]
         wrap = sss[:, None]*A(.42, .16, .10) + .06; ndl = (n@sd)[:, None]; dif = np.clip((ndl + wrap)/(1 + wrap), 0, 1)
         shc = sh[:, None]**(1 - sss[:, None]*A(.45, .1, 0)); lit = dif*shc*A(*L["sun_c"])
@@ -402,7 +409,7 @@ def render(meshes, cam, light=None, W=1280, H=720, sparks=()):
         coc = np.clip(np.abs(1/zfull - 1/cam.focus)*cam.focus*cam.dof - .10, 0, 1); hf_ = half(img); b1_ = grow(boxblur(hf_, 2), 2); b2_ = grow(boxblur(half(hf_), 3), 4)
         ck = grow(boxblur(half(half(coc)), 1), 4); ck = np.maximum(np.where(zfull < cam.focus, ck, 0), coc)[..., None]
         img = mix(img, b1_, np.clip(ck*2.5, 0, 1)); img = mix(img, b2_, np.clip(ck*2 - .7, 0, 1))
-    if L["paint"]: img = gouache(img, H, np.isin(np.append(fm, -1)[tb].reshape(H2, W2)[::2, ::2], [MAT_ID[q] for q in ("face", "furface", "texglow", "skin", "hair", "fur", "cloth", "print", "rib", "wear", "gloss", "matte", "brass")]))
+    if L["paint"]: img = mix(img, gouache(img, H, np.isin(np.append(fm, -1)[tb].reshape(H2, W2)[::2, ::2], [MAT_ID[q] for q in ("face", "furface", "texglow", "skin", "hair", "strand", "eye", "fur", "cloth", "print", "rib", "wear", "gloss", "matte", "brass")])*(.72 if L["near"] else 1.)), L["paint"])
     if L["beam"]:                                        # sunbeams: march each ray and add the lit dust
         S = 8; h, w = H//S, W//S; yy, xx = np.mgrid[0:h, 0:w]; d = np.stack([((xx + .5)*S*2 - W2/2)*g, (H2/2 - (yy + .5)*S*2)*g, np.ones((h, w))], -1).reshape(-1, 3).astype(f32)@cam.R; zf = np.minimum(zfull[S//2::S, S//2::S][:h, :w].ravel(), 7.); a = np.zeros(h*w, f32); K = 26
         for i in range(K): p = cam.eye + d*(zf*(i + .5)/K)[:, None]; a += through(L["beam"], p)*(.75 + .9*nz(p[:, 0]*.35 + L["beam"].get("t", 0)*.010, p[:, 1]*.35 + p[:, 2]*.2))*zf/K
@@ -440,13 +447,22 @@ def _paper(H, W):
     r = np.random.default_rng(1); n = boxblur(r.normal(size=(H, W)).astype(f32), 1, 1); n = n - np.roll(n, (1, 1), (0, 1)); yy, xx = np.mgrid[0:H, 0:W]; k = 1280/H; return (1 + .007*n/n.std() + .035*nz(xx*k/900, yy*k/900))[..., None]
 
 
-def finish(img, vignette=.30):
-    """glow, film curve, warm storybook grade, paper grain -> 8-bit sRGB array"""
+def finish(img, vignette=.30, real=False):
+    """glow, film curve, warm storybook grade, paper grain -> 8-bit sRGB array. real: a neutral film grade without paper"""
+    if real: return film(img)
     H, W = img.shape[:2]; k = H/1280; b = half(half(np.minimum(np.maximum(img - .85, 0), 3))); img = img + grow(boxblur(b, max(1, round(5*k))) + .8*boxblur(b, max(2, round(20*k))), 4)*.24
     x = np.maximum(img, 0); x = x*(1 + x*.08)/(1 + x*.62)*1.22                         # soft shoulder
     l = (x@A(.25, .65, .10))[..., None]; x = l + (x - l)*1.10; c = np.clip(x, 0, 1)**(1/2.2); x = mix(x, (c*c*(3 - 2*c))**2.2, .42); x = x*mix(A(1.02, .96, 1.04), A(1.03, 1., .93), smooth(l, .02, .5)) + A(.010, .006, .007)      # plum shadows, honey lights
     yy, xx = np.mgrid[-1:1:H*1j, -1:1:W*1j]; x = x*(1 - vignette*smooth((xx*xx*.7 + yy*yy).astype(f32), .5, 1.9))[..., None]*A(1, 1, 1)
     return (np.clip(np.clip(x, 0, 1)**(1/2.2)*_paper(H, W), 0, 1)*255 + .5).astype(np.uint8)
+
+
+def film(img):
+    """how a camera sees it: a little halation, a filmic curve, natural colour and fine moving-picture grain"""
+    H, W = img.shape[:2]; k = H/1280; b = half(half(np.minimum(np.maximum(img - .95, 0), 3))); img = img + grow(boxblur(b, max(1, round(5*k))) + .7*boxblur(b, max(2, round(22*k))), 4)*.13
+    tone = lambda x: np.clip(x*(2.51*x + .03)/(x*(2.43*x + .59) + .14), 0, 1); x = np.maximum(img, 0)*.74; l = (x@A(.25, .65, .10))[..., None]; x = mix(tone(x), np.minimum(x*tone(l)/np.maximum(l, 1e-4), 1), .6); l = (x@A(.25, .65, .10))[..., None]; x = l + (x - l)*.90; x = x*mix(A(.96, 1., 1.06), A(1.02, 1., .97), smooth(l, .02, .5))
+    yy, xx = np.mgrid[-1:1:H*1j, -1:1:W*1j]; x = x*(1 - .20*smooth((xx*xx*.7 + yy*yy).astype(f32), .5, 1.9))[..., None]
+    return (np.clip(np.clip(x, 0, 1)**(1/2.2)*mix(1, _paper(H, W), .35), 0, 1)*255 + .5).astype(np.uint8)
 
 
 def panel(o, u, v, c, mat="matte", nu=24, nv=14, **kw):

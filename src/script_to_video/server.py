@@ -19,15 +19,24 @@ from mcp.server.mcpserver.exceptions import ToolError
 from .spec import FPS, MARKS, Storyboard
 
 HOW = """You are the director. This server draws; it does not understand stories.
-1. Read the person's script. Invent the characters it needs (look, clothes, colours), then break it into short shots of 2 to 8 seconds, one action per person per shot.
+1. Read the person's script. Decide who it is for: unless they say it is for children, make it for grown-ups, with look = realistic, true-to-life places and calm colours.
+   If they did not describe the characters, ask once for the age, skin colour, hair, clothes and colours (colour codes match best) of each, or offer to choose.
+   Use every detail they give exactly, invent only the rest, then break it into short shots of 2 to 6 seconds, one action per person per shot.
 2. Call guide once for the marks, the rules and a complete example.
 3. Keep the person's words exactly as written in the lines, in the order of the voice recording. Ask for the voice file and for the picture size (1080x1920 upright, 1920x1080 wide, 1080x1080 square) if they did not say.
 4. Call preview, look at the pictures, correct the storyboard, and show it to the person before the slow part.
 5. Call render_video, then video_status now and then until it is finished. Give the person the path of the video."""
 RULES = [
     "One action per character per shot; a new action is a new shot. Vary framing: wide to show a place, medium to talk, close for a feeling.",
+    "Open with a strong moment, not with someone standing. Never use the same framing, angle and place in two shots in a row, and cut every 2 to 6 seconds.",
+    "Someone walks or runs: framing wide, focus on them, move follow, and a way of 3 m or more. push_in for a growing feeling, pull_out for an ending.",
+    "Dress people for their work, age and place in calm natural colours, and give everyone a different skin, hair and outfit. One person looks the same in every shot; "
+    "for the same person younger or older, add a second character.",
+    "body elder is an elderly woman; an elderly man is body man with grey hair. For children and teens, hair and clothes show whether it is a girl or a boy.",
+    "The words of a line fit the face: set emotion for every speaker, look_at the person spoken to, and look_at camera only for a storyteller.",
+    "A storyteller sits in the living set or the garden with holding = open_book, medium or close.",
     "Leave .45 m or more between people; marks do that for you. Up to 3 people fit well in an upright picture.",
-    "sit: on the sofa in the living set, on a stool elsewhere. in_bed and sleep only in the bedroom set.",
+    "sit: on the sofa in the living set, on an office chair in modern places, on a stool elsewhere. in_bed and sleep only in the bedroom set.",
     "To come in, start at offscreen_left or offscreen_right and walk to a mark; to leave, do the reverse.",
     "For a place that is not in the list, use 'room' or 'field' with wall_color, floor_color and props.",
     "Voice: either one recording with all lines in order (storyboard.voice), or one file per line (line.voice). One recording is cut at the pauses; the reply shows where. "
@@ -124,7 +133,7 @@ async def preview(storyboard: Storyboard, shot: str | None = None, at: float = .
 
 @mcp.tool()
 def render_video(storyboard: Storyboard) -> dict:
-    """Starts making the whole video in the background and returns a job id at once. This is slow: roughly 12 seconds of work for each
+    """Starts making the whole video in the background and returns a job id at once. This is slow: roughly 25 to 30 seconds of work for each
     second of a 1080x1920 video on a fast laptop. Then ask video_status."""
     busy = lock()
     if busy is None:

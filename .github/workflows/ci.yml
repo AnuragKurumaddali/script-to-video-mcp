@@ -20,7 +20,7 @@ jobs:
         run: "! git ls-files | grep -iE '\\.(wav|mp3|m4a|aac|ogg|opus|flac|mp4|mov|aiff)$'"
   test:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 45                                            # every body, outfit and place is drawn on a small machine
     strategy:
       fail-fast: false
       matrix:

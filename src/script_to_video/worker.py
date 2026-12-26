@@ -34,7 +34,7 @@ def _picture(job):
 
 
 def workers(pixels):
-    """as many as the processor and the memory allow: a full HD picture needs about 3 GB while it is drawn"""
+    """as many as the processor and the memory allow: a full HD picture needs up to 3 GB while it is drawn, and more at once are not faster"""
     memory = os.sysconf("SC_PHYS_PAGES")*os.sysconf("SC_PAGE_SIZE")
     return max(1, min(os.cpu_count()*2//3, int(memory*.9/(.6e9 + pixels*1.2e3))))
 
