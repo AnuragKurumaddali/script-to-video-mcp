@@ -158,12 +158,12 @@ def hanging(w=.62, h=.86): return [panel((-w/2, -h/2, .0), (w, 0, 0), (0, h, 0),
 def picture(kind, w=.42, h=.34):
     def draw(d, k):
         P = lambda *q: [v*k for v in q]
-        if kind == "sun": d.ellipse(P(125, 22, 185, 82), "#f0a22e"); [d.line(P(155 + np.cos(a)*36, 52 + np.sin(a)*36, 155 + np.cos(a)*48, 52 + np.sin(a)*48), "#d9682a", 5*k) for a in np.arange(12)*np.pi/6]; d.ellipse(P(-40, 105, 140, 260), "#8f9a45"); d.ellipse(P(80, 118, 290, 260), "#5f7f42"); d.polygon(P(60, 66, 22, 106, 98, 106), "#9a5a2a"); d.rectangle(P(34, 106, 86, 142), "#f3dcb0"); d.rectangle(P(52, 116, 68, 142), "#7a3a22")
-        if kind == "elephant": d.ellipse(P(48, 50, 150, 132), "#7a6f78"); d.ellipse(P(118, 36, 178, 96), "#8b808a"); d.ellipse(P(108, 44, 142, 92), "#695e68"); d.line(P(172, 80, 184, 118, 172, 126), "#8b808a", 13*k); d.rectangle(P(66, 110, 84, 152), "#7a6f78"); d.rectangle(P(118, 110, 136, 152), "#7a6f78"); d.ellipse(P(152, 58, 160, 66), "#2a1a14"); d.pieslice(P(64, 40, 128, 116), 180, 360, "#c2402c"); d.line(P(64, 80, 128, 80), "#f0b03e", 6*k)
-        if kind == "heart":
-            for a in np.linspace(-1.2, 1.2, 7): u, v = 105 + np.sin(a)*40, 104 - np.cos(a)*42; d.polygon(P(105 - np.cos(a)*12, 118 - np.sin(a)*4, u + np.sin(a)*16, v - np.cos(a)*16, 105 + np.cos(a)*12, 118 + np.sin(a)*4), "#d9647a" if int(a*10) % 2 else "#e98a94")
-            d.ellipse(P(50, 112, 160, 132), "#5f8a5a")
-    n = paint_tex("pic_"+kind, 210, 170, draw, {"sun": "#f3cf8f", "elephant": "#f0c98a", "heart": "#f6e3bf"}[kind]); return [box((w+.07, h+.07, .035), DARK, "wood", .012, 4), panel((-w/2, -h/2, .020), (w, 0, 0), (0, h, 0), A(1, 1, 1), "tex", 4, 4, tex=n)]
+        if kind == "sea": d.rectangle(P(0, 92, 210, 170), "#54727a"); d.ellipse(P(128, 62, 162, 96), "#d98a4a"); d.rectangle(P(0, 92, 210, 100), "#6f8a8c"); [d.line(P(145 - q*3, 104 + q*9, 145 + q*3, 104 + q*9), "#c99a6a", 2*k) for q in range(1, 6)]; d.polygon(P(48, 118, 98, 118, 88, 130, 58, 130), "#3a2a22"); d.polygon(P(72, 58, 72, 114, 100, 114), "#e6d6b8"); d.polygon(P(69, 66, 69, 114, 50, 114), "#cdb994")
+        if kind == "river": d.ellipse(P(84, 30, 126, 72), "#e8843a"); d.polygon(P(0, 92, 48, 52, 100, 92), "#a9826a"); d.polygon(P(70, 92, 136, 42, 210, 92), "#8c6a5c"); d.rectangle(P(0, 90, 210, 170), "#7f8f4e"); d.polygon(P(96, 90, 112, 90, 168, 170, 60, 170), "#5f93a6")
+        if kind == "branch":
+            d.line(P(40, 150, 78, 104, 112, 78, 168, 34), "#4a3a2c", 3*k, "curve")
+            for q, g in ((.18, 1), (.32, -1), (.46, 1), (.60, -1), (.74, 1), (.90, -1)): x, y, a = 40 + q*128, 150 - q*116, -.75 + g*.85; u = np.array([np.cos(a), np.sin(a)]); n = np.array([-u[1], u[0]]); d.polygon([float(v)*k for m, w_ in ((0, 0), (14, 6), (26, 5), (40, 0), (26, -5), (14, -6)) for v in np.array([x, y]) + u*m + n*w_], "#5f6f52" if g > 0 else "#7d8765")
+    n = paint_tex("pic_"+kind, 210, 170, draw, {"sea": "#e2c9a0", "river": "#f0c98a", "branch": "#ece0c6"}[kind]); return [box((w+.07, h+.07, .035), DARK, "wood", .012, 4), panel((-w/2, -h/2, .020), (w, 0, 0), (0, h, 0), A(1, 1, 1), "tex", 4, 4, tex=n)]
 
 
 def sky_tex(kind):
@@ -221,7 +221,7 @@ def sofa(c="#9c3a2e"):
 @lru_cache(None)
 def living(wall=None, floor=None, sky="day"):
     o = room(wall or "#d3b083", "#7a3426", floor or "#b9653f", rug="#8a3a2c", gap=(1.93, 2.77, 1.98)) + sofa() + place(window(sky, 1.15, 1.1), (-2.05, 1.55, -1.93))
-    o += place(picture("sun"), (-.62, 1.42, -1.92)) + place(picture("elephant", .46, .38), (.0, 1.50, -1.92)) + place(picture("heart", .34, .30), (.60, 1.40, -1.92)) + place(pot_plant(), (-1.62, 0, -1.50), None, 1.15) + garland((-1.25, 2.35, -1.80), (.0, 2.35, -1.80), .28, 40) + garland((.0, 2.35, -1.80), (1.25, 2.35, -1.80), .28, 40) + garland((0, 2.36, -1.80), (0, 1.86, -1.80), 0, 15)
+    o += place(picture("sea"), (-.62, 1.42, -1.92)) + place(picture("river", .46, .38), (.0, 1.50, -1.92)) + place(picture("branch", .34, .30), (.60, 1.40, -1.92)) + place(pot_plant(), (-1.62, 0, -1.50), None, 1.15) + garland((-1.25, 2.35, -1.80), (.0, 2.35, -1.80), .28, 40) + garland((.0, 2.35, -1.80), (1.25, 2.35, -1.80), .28, 40) + garland((0, 2.36, -1.80), (0, 1.86, -1.80), 0, 15)
     for x, z, y in ((-1.18, -.55, 1.92), (1.12, -.30, 2.02)): o += [tube(np.array([(x, 2.62, z), (x, y + .20, z)]), .006, BRASS, "brass", 6)] + place([lathe([(.001, 0), (.05, .02), (.10, .06), (.11, .10), (.06, .09), (.02, .10), (.015, .20), (.001, .21)], BRASS, "brass", 24), ball((.016, .04, .016), A(3.2, 1.7, .5), "glow", 7, 9).at((.085, .135, 0)), ball((.016, .04, .016), A(3.2, 1.7, .5), "glow", 7, 9).at((-.085, .135, 0))], (x, y, z))
     o += place(hanging(.95, 1.32), (3.24, 1.50, -.40), rot("y", -np.pi/2)) + place(hanging(.95, 1.32), (-3.24, 1.80, -.45), rot("y", np.pi/2)) + place(brass_pot(1.25), (1.72, 0, -.95)) + place(brass_pot(1.5, "#b5623a", "matte"), (3.0, 0, -1.55)) + place(brass_pot(1.1, "#a5532f", "matte"), (2.98, 0, -1.10)) + place(pot_plant(), (3.0, 0, .55), None, 1.2)
     o += [box((.46, .05, .40), TEAK, "wood", .015, 5).at((1.50, .46, -1.45)), box((.40, .30, .34), TEAK*.9, "wood", .015, 5).at((1.50, .28, -1.45)), box((.05, .14, .05), DARK, "wood", .01, 3).at((1.5, .07, -1.45))] + place(lamp(.7), (1.50, .485, -1.45))
@@ -246,7 +246,7 @@ def door(a=0., outside="rain"):
 
 @lru_cache(None)
 def bedroom(wall=None, floor=None, sky="night"):
-    o = room(wall or "#6f7596", "#4a3350", floor or "#7a4a3c", w=2.7, zb=-1.95, rug="#8a3a44", rugp=(.2, 0, .75)) + place(window(sky, .95, 1.0, "#7a4a78"), (-1.55, 1.55, -1.93)) + place(picture("elephant"), (1.45, 1.62, -1.92)) + place(hanging(.8, 1.1), (2.64, 1.5, -.5), rot("y", -np.pi/2)) + garland((-.80, 2.30, -1.82), (.80, 2.30, -1.82), .30, 48)
+    o = room(wall or "#6f7596", "#4a3350", floor or "#7a4a3c", w=2.7, zb=-1.95, rug="#8a3a44", rugp=(.2, 0, .75)) + place(window(sky, .95, 1.0, "#7a4a78"), (-1.55, 1.55, -1.93)) + place(picture("river"), (1.45, 1.62, -1.92)) + place(hanging(.8, 1.1), (2.64, 1.5, -.5), rot("y", -np.pi/2)) + garland((-.80, 2.30, -1.82), (.80, 2.30, -1.82), .30, 48)
     w = TEAK; o += [box((1.20, .16, 1.95), w, "wood", .03, 7).at((0, .23, -.92)), box((1.28, .60, .07), w, "wood", .05, 7).at((0, .36, -1.88)), box((1.34, .09, .10), w*.85, "wood", .04, 7).at((0, 1.16, -1.88)), box((1.28, .30, .06), w, "wood", .05, 7).at((0, .25, .08)), box((1.14, .16, 1.86), rgb("#efe0c6"), "knit", .06, 8).at((0, .37, -.90))]
     o += [lathe([(.022, 0), (.036, .08), (.018, .13), (.036, .24), (.018, .35), (.034, .42), (.022, .48)], w, "wood", 12).at((x, .66, -1.88)) for x in np.linspace(-.52, .52, 9)] + [lathe([(.06, 0), (.06, .05), (.04, .10), (.055, .30), (.035, .45), (.05, .60), (.04, .9), (.055, 1.1), (.07, 1.18), (.035, 1.24), (.055, 1.30), (.001, 1.38)], w*.9, "wood", 16).at((x, 0, -1.88)) for x in (-.68, .68)]
     o += place(cushion("#d9774a", .25), (-.0, .60, -1.70), rot("x", -.30), (1.35, .8, 1)); o += [box((.42, .44, .38), w*.9, "wood", .02, 5).at((.98, .24, -1.62))] + place(lamp(1.), (.98, .46, -1.62)) + place(brass_pot(1.2), (1.75, 0, -1.55))
@@ -263,7 +263,7 @@ def kitchen(wall=None, floor=None, sky="day"):
     # clay stove with a live fire and a steaming brass pot
     o += [box((.92, .88, .62), rgb("#b5653c"), "wall", .06, 7).at((.50, .45, -1.63))] + [ball((.24, .20, .05), rgb("#2a100a"), "matte", 12, 20).at((.50, .36, -1.33)), ball((.17, .08, .04), A(1.1, .28, .05), "glow", 8, 14).at((.50, .27, -1.31))] + [lathe([(.001, 0), (.026, h*.25), (.022, h*.6), (.008, h*1.2), (.001, h*1.6)], A(2.0, .75, .13), "glow", 10).at((.40 + i*.05, .27, -1.285)) for i, h in enumerate((.07, .11, .08, .12, .06))] + [tube(np.array([(.40 + i*.10, .235, -1.40), (.44 + i*.05, .225, -1.18)]), .022, DARK, "bark", 9) for i in range(3)]
     for x in (.28, .72): o += [lathe([(.13, .0), (.14, .03), (.10, .04), (.09, .006), (.001, .006)], rgb("#8a4327"), "matte").at((x, .885, -1.62)), ball((.09, .012, .09), A(2.2, .7, .15), "glow", 5, 16).at((x, .895, -1.62))]
-    o += [m.at((.28, .905, -1.62), None, (1.05, .85, 1.05)) for m in brass_pot()] + place(brass_pot(.9), (-.55, .91, -1.66)) + place(brass_pot(.75, "#b5623a", "matte"), (-.90, .91, -1.62)) + garland((-.70, 2.35, -1.80), (1.20, 2.35, -1.80), .22, 52) + place(picture("heart", .34, .30), (-.30, 1.60, -1.92)) + place(hanging(.8, 1.1), (3.24, 1.5, -.3), rot("y", -np.pi/2))
+    o += [m.at((.28, .905, -1.62), None, (1.05, .85, 1.05)) for m in brass_pot()] + place(brass_pot(.9), (-.55, .91, -1.66)) + place(brass_pot(.75, "#b5623a", "matte"), (-.90, .91, -1.62)) + garland((-.70, 2.35, -1.80), (1.20, 2.35, -1.80), .22, 52) + place(picture("branch", .34, .30), (-.30, 1.60, -1.92)) + place(hanging(.8, 1.1), (3.24, 1.5, -.3), rot("y", -np.pi/2))
     for y in (1.55, 1.95): o.append(box((1.5, .035, .24), TEAK, "wood", .01, 6).at((1.75, y, -1.80)))
     cs = ["#b5623a", "#d99c3c", "#8a4a2c", "#5f7f6a", "#c98a4a"]
     for i in range(9): o.append(lathe([(.001, 0), (.055, 0), (.065, .05), (.06, .13), (.045, .14), (.045, .165), (.001, .17)], rgb(cs[i*2 % 5]), "gloss", 20).at((1.15 + (i % 5)*.29, 1.57 + .40*(i//5), -1.80)))
@@ -357,7 +357,7 @@ def light(name, kind, t=0.):
     """the lighting of a set at a time of day"""
     _, inside, _, _, lamp, beam = SETS[name]
     if inside:
-        L = dict({"day": KITCHEN if name == "kitchen" else DAY, "dusk": DUSK, "night": NIGHT, "rain": QUIET}[kind]); L["beam"] = None if kind == "rain" else {**beam, "c": {"day": (1.9, 1.12, .48), "dusk": (1.5, .62, .28), "night": (.34, .42, .80)}[kind], "t": t}
+        L = dict({"day": KITCHEN if name == "kitchen" else DAY, "dusk": DUSK, "night": NIGHT, "rain": QUIET}[kind]); L["beam"] = None if kind == "rain" or beam is None else {**beam, "c": {"day": (1.9, 1.12, .48), "dusk": (1.5, .62, .28), "night": (.34, .42, .80)}[kind], "t": t}
         if kind == "night": L["points"] = [(lamp, (1.5, .78, .28), .8), ((0, 1.9, -1.2), (.35, .20, .09), .8)]
         return L
     return {"day": OUT, "dusk": {**OUT, "sun_c": (1.45, .72, .36), "sky": (.34, .26, .36), "fog": (1.0, .52, .34), "bg": lambda d: day_sky(d)*A(.95, .66, .62)},

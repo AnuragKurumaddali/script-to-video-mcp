@@ -4,12 +4,12 @@ import typing
 import numpy as np
 import pytest
 
-from script_to_video import sets, spec, stage
-from tests.test_storyboard import board
+from script_to_video import places, sets, spec, stage
+from tests.test_storyboard import EXAMPLE, board
 
 
-def picture(characters, shot, size=(96, 160), at=.5):
-    sb = spec.Storyboard.model_validate(dict(title="t", characters=characters, shots=[dict(id="s", **shot)]))
+def picture(characters, shot, size=(96, 160), at=.5, **more):
+    sb = spec.Storyboard.model_validate(dict(title="t", characters=characters, shots=[dict(id="s", **shot)], **more))
     stage.cast(sb)
     tl = stage.plan(sb)
     img = stage.render_frame(sb, tl, 0, tl["shots"][0]["frames"]/24*at, *size)
@@ -37,7 +37,7 @@ def test_every_animal(species):
 
 def test_every_action_and_feeling():
     for a in options(spec.Actor, "action"):
-        picture([BO], dict(set="room", actors=[dict(who="bo", action=a, **({"to": "right"} if a in ("walk", "run") else {}))]), (64, 96))
+        picture([BO], dict(set="room", actors=[dict(who="bo", action=a, **({"to": "right"} if a in ("walk", "run") else {"pose": "sit"} if a in ("stand_up", "sit_down") else {}))]), (64, 96))
     for e in typing.get_args(spec.Emotion):
         picture([BO], dict(set="room", camera=dict(framing="close"), actors=[dict(who="bo", emotion=e)]), (64, 96))
 
@@ -50,8 +50,10 @@ def test_every_place_and_light(place):
 
 def test_every_prop():
     for p in typing.get_args(spec.PropKind):
-        picture([BO], dict(set="field", actors=[dict(who="bo", holding=p)], props=[dict(kind=p, at="right", text="Hi")]), (64, 96))
-    assert set(sets.PROPS) == set(typing.get_args(spec.PropKind)) and set(sets.SETS) == set(typing.get_args(spec.SetName))
+        own = p == "custom"
+        picture([BO], dict(set="field", actors=[dict(who="bo", holding=p, **(dict(holding_object="cup") if own else {}))], props=[dict(kind=p, at="right", text="Hi", **(dict(object="cup") if own else {}))]), (64, 96),
+                objects=[dict(id="cup", parts=[dict(shape="cylinder", size=(.1, .2, .1))])] if own else [])
+    assert set(sets.PROPS) | set(places.THINGS) | {"custom"} == set(typing.get_args(spec.PropKind)) and set(sets.SETS) == set(typing.get_args(spec.SetName))
 
 
 @pytest.mark.parametrize("pose", ["in_bed", "sleep"])
@@ -92,3 +94,14 @@ def test_steady_feet():
 def test_words_on_the_board_come_from_the_script():
     sb = spec.Storyboard.model_validate(board())
     assert [n["text"] for s in stage.plan(sb)["shots"] for n in s["lines"]] == [n.text for s in sb.shots for n in s.lines]
+
+
+def test_hands_are_on_the_desk_from_the_first_picture(monkeypatch):
+    """they used to come up from the lap, through the wood"""
+    sb, seen = spec.Storyboard.model_validate(dict(EXAMPLE, shots=[s for s in EXAMPLE["shots"] if s["id"] == "one_page"])), []
+    stage.cast(sb)
+    monkeypatch.setattr(stage.ch, "person", lambda *a, **k: seen.append((k["hl"][1], k["hr"][1])) or [])
+    for t in (0., 1.5):
+        s = stage.Scene(sb, stage.plan(sb), 0, t)
+        s.person(s.shot.actors[0])
+    assert np.allclose(seen[0], seen[1], atol=.03) and min(seen[0]) > .70
